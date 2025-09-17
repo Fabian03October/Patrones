@@ -1,0 +1,96 @@
+CREATE DATABASE sistema_renta_vehiculos;
+USE sistema_renta_vehiculos;
+
+CREATE TABLE Cliente (
+    idCliente INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(15),
+    cedula VARCHAR(20) UNIQUE NOT NULL
+);
+
+CREATE TABLE Vehiculo (
+    idVehiculo INT PRIMARY KEY AUTO_INCREMENT,
+    marca VARCHAR(50) NOT NULL,
+    modelo VARCHAR(50) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    año INT,
+    reservado BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE Terrestre (
+    idVehiculo INT PRIMARY KEY,
+    no_puertas INT,
+    tipo_combustible VARCHAR(20),
+    FOREIGN KEY (idVehiculo) REFERENCES Vehiculo(idVehiculo) ON DELETE CASCADE
+);
+
+CREATE TABLE Acuatico (
+    idVehiculo INT PRIMARY KEY,
+    calado DECIMAL(5,2),
+    eslora DECIMAL(5,2),
+    FOREIGN KEY (idVehiculo) REFERENCES Vehiculo(idVehiculo) ON DELETE CASCADE
+);
+
+CREATE TABLE Camion (
+    idVehiculo INT PRIMARY KEY,
+    capacidad_carga DECIMAL(8,2),
+    ejes INT,
+    FOREIGN KEY (idVehiculo) REFERENCES Terrestre(idVehiculo) ON DELETE CASCADE
+);
+
+CREATE TABLE AutoElectrico (
+    idVehiculo INT PRIMARY KEY,
+    capacidad_bateria DECIMAL(6,2),
+    autonomia DECIMAL(6,2),
+    FOREIGN KEY (idVehiculo) REFERENCES Terrestre(idVehiculo) ON DELETE CASCADE
+);
+
+
+CREATE TABLE AutoCombustion (
+    idVehiculo INT PRIMARY KEY,
+    FOREIGN KEY (idVehiculo) REFERENCES Terrestre(idVehiculo) ON DELETE CASCADE
+);
+
+CREATE TABLE Yate (
+    idVehiculo INT PRIMARY KEY,
+    motorElectrico BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (idVehiculo) REFERENCES Acuatico(idVehiculo) ON DELETE CASCADE
+);
+
+CREATE TABLE Reservacion (
+    idReservacion INT PRIMARY KEY AUTO_INCREMENT,
+    idVehiculo INT NOT NULL,
+    idCliente INT,
+    activa BOOLEAN DEFAULT TRUE,
+    fechaInicio DATE NOT NULL,
+    fechaFin DATE NOT NULL,
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente),
+    FOREIGN KEY (idVehiculo) REFERENCES Vehiculo(idVehiculo)
+);
+
+CREATE TABLE Renta (
+    idRenta INT PRIMARY KEY AUTO_INCREMENT,
+    idCliente INT NOT NULL,
+    idVehiculo INT NOT NULL,
+    fechaInicio DATE NOT NULL,
+    fechaFin DATE NOT NULL,
+    tarifaDiaria DECIMAL(8,2) NOT NULL,
+    Estado VARCHAR(20) DEFAULT 'Activa',
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente),
+    FOREIGN KEY (idVehiculo) REFERENCES Vehiculo(idVehiculo)
+);
+
+CREATE TABLE Factura (
+    id_factura INT PRIMARY KEY AUTO_INCREMENT,
+    idRenta INT NOT NULL,
+    fecha DATE NOT NULL,
+    total DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (idRenta) REFERENCES Renta(idRenta)
+);
+
+CREATE TABLE Observacion (
+    id_observacion INT PRIMARY KEY AUTO_INCREMENT,
+    idRenta INT NOT NULL,
+    descripcion TEXT,
+    FOREIGN KEY (idRenta) REFERENCES Renta(idRenta)
+);
